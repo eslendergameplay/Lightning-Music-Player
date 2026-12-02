@@ -1,4 +1,5 @@
 export 'audio_player_service.dart';
+export 'artwork_service.dart';
 export 'launch_service.dart';
 export 'audio_metadata_service.dart';
 export 'path_provider_service.dart';

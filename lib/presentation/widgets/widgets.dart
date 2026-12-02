@@ -1,6 +1,7 @@
 
 export 'add_to_playlist_sheet.dart';
 export 'artist_item_widget.dart';
+export 'artwork_fallback.dart';
 export 'bottom_nav_widget.dart';
 export 'custom_app_bar.dart';
 export 'drawer_widget.dart';

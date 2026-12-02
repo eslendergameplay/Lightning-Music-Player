@@ -1,0 +1,185 @@
+{
+  "@@locale": "es",
+  "playerTitle": "Reproductor",
+  "settingsTitle": "Ajustes",
+  "termsTitle": "Términos y Condiciones",
+  "exit": "Salir",
+  "cancel": "Cancelar",
+  "save": "Guardar",
+  "delete": "Eliminar",
+  "retry": "Reintentar",
+  "options": "Opciones",
+  "rename": "Renombrar",
+  "close": "Cerrar",
+  "refreshTooltip": "Actualizar",
+  "nameLabel": "Nombre",
+  "tabFolders": "Carpetas",
+  "tabArtists": "Artistas",
+  "tabPlaylists": "Playlists",
+  "tabSongs": "Canciones",
+  "allSongs": "Todas las canciones",
+  "songsEmpty": "No hay canciones. Elige carpetas con música en la pestaña Carpetas.",
+  "hideSongTitle": "Ocultar canción",
+  "hideSongBody": "Se ocultará de la lista hasta que recargues la biblioteca. El archivo no se borra del dispositivo.",
+  "hideAction": "Ocultar",
+  "showAction": "Mostrar",
+  "songCount": "{count, plural, =0{0 canciones} =1{1 canción} other{{count} canciones}}",
+  "@songCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unknownArtist": "Artista desconocido",
+  "foldersEmpty": "No se encontraron carpetas con audio",
+  "foldersError": "No se pudieron leer las carpetas.",
+  "foldersHeader": "Carpetas de audio ({selected}/{total})",
+  "@foldersHeader": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "rescanTooltip": "Volver a escanear",
+  "allAction": "Todas",
+  "openPermissionSettings": "Abrir ajustes de permisos",
+  "folderSubtitle": "{count, plural, =0{0 canciones} =1{1 canción} other{{count} canciones}} · {path}",
+  "@folderSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "artistsEmpty": "No hay artistas. Elige carpetas con música en la pestaña Carpetas.",
+  "artistNoSongs": "No hay canciones de este artista",
+  "playlistsEmpty": "Todavía no tienes playlists",
+  "newPlaylist": "Nueva playlist",
+  "renamePlaylist": "Renombrar playlist",
+  "deletePlaylist": "Eliminar playlist",
+  "deletePlaylistConfirm": "¿Eliminar \"{name}\"?",
+  "@deletePlaylistConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistGone": "Esta playlist ya no existe",
+  "playlistNoSongs": "Esta playlist no tiene canciones.\nUsa el botón de playlist en una canción.",
+  "playlistTitle": "Playlist",
+  "addToPlaylist": "Agregar a una playlist",
+  "addedToPlaylist": "Agregada a {name}",
+  "@addedToPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createNewPlaylist": "Crear nueva playlist",
+  "editAction": "Editar",
+  "addToPlaylistShort": "Agregar a playlist",
+  "hideFromList": "Ocultar de la lista",
+  "editMetadata": "Editar Metadatos",
+  "titleLabel": "Título",
+  "artistLabel": "Artista",
+  "termsBody": "1. Aceptación de los términos\n\nAl usar Lightning Music, aceptas estos términos y condiciones. Si no estás de acuerdo, no uses la aplicación.\n\n2. Uso de la aplicación\n\nLightning Music es una aplicación local para reproducir archivos de audio almacenados en tu dispositivo. No subimos ni compartimos tus archivos con terceros.\n\n3. Archivos de audio\n\nTú eres responsable de los archivos de audio que agregues a la aplicación. Asegúrate de tener los derechos necesarios para reproducirlos.\n\n4. Metadatos\n\nPuedes editar el título y el artista de las canciones. El resto de los metadatos (álbum, género, año, portada) se leen como solo lectura.\n\n5. Permisos\n\nLa aplicación solicita permisos para acceder a los archivos de audio de tu dispositivo. Puedes revocarlos en cualquier momento desde la configuración de tu dispositivo.\n\n6. Descargo de responsabilidad\n\nLa aplicación se proporciona \"tal cual\" sin garantías de ningún tipo. No nos hacemos responsables por daños o pérdidas derivados del uso de la aplicación.\n\n7. Cambios a los términos\n\nPodemos actualizar estos términos en cualquier momento. Te notificaremos de cualquier cambio significativo.\n\n8. Contacto\n\nSi tienes preguntas sobre estos términos, contáctanos.",
+  "termsAccept": "Entendido",
+  "playerPlaylistTitle": "Canciones de la playlist",
+  "playerNoTitle": "Sin título",
+  "playerUnknownArtist": "Artista desconocido",
+  "playerQueueTooltip": "Canciones de la playlist",
+  "playerViewSongsTooltip": "Ver canciones",
+  "repeatOneTooltip": "Repetir canción",
+  "repeatAllTooltip": "Repetir playlist",
+  "noActivePlaylist": "No hay playlist activa",
+  "equalizerTitle": "Equalizer",
+  "equalizerNormal": "Normal",
+  "equalizerNormalSubtitle": "Ecualización plana por defecto",
+  "equalizerBass": "Bass Boost",
+  "equalizerBassSubtitle": "Refuerza los graves",
+  "equalizerVocal": "Vocal",
+  "equalizerVocalSubtitle": "Resalta las voces",
+  "equalizerTreble": "Treble Boost",
+  "equalizerTrebleSubtitle": "Refuerza los agudos",
+  "equalizerFlat": "Flat",
+  "equalizerFlatSubtitle": "Respuesta plana",
+  "lyricsNone": "No hay letras disponibles para esta canción",
+  "lyricsPlaying": "Reproduciendo: {title}",
+  "@lyricsPlaying": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "lyricsArtist": "Artista: {artist}",
+  "@lyricsArtist": {
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "lyricsSelectSong": "Selecciona una canción para ver las letras",
+  "settingsTheme": "Tema",
+  "settingsDarkMode": "Modo oscuro",
+  "settingsDarkModeSubtitle": "Cambiar entre tema claro y oscuro",
+  "settingsPreferences": "Preferencias",
+  "settingsLanguage": "Idioma",
+  "settingsPermissions": "Permisos",
+  "settingsAudioAccess": "Acceso a archivos de audio",
+  "settingsChecking": "Comprobando…",
+  "settingsGranted": "Concedido",
+  "settingsNotGranted": "No concedido. Toca para solicitarlo.",
+  "settingsMediaNotifications": "Notificaciones multimedia",
+  "settingsSystemSettings": "Ajustes del sistema",
+  "settingsSystemSettingsSubtitle": "Cambiar permisos desde Android",
+  "settingsSelectFolders": "Seleccionar carpetas",
+  "settingsSelectFoldersSubtitle": "Elige las carpetas en la pestaña Carpetas",
+  "languageSystem": "Sistema",
+  "languageDialogTitle": "Seleccionar idioma",
+  "languageSpanish": "Español",
+  "languageEnglish": "English",
+  "languagePortuguese": "Português",
+  "languageFrench": "Français",
+  "splashTagline": "App De Música De Lightning Music",
+  "errorLibraryTimeout": "La biblioteca tardó demasiado en cargar. Pulsa Reintentar.",
+  "errorLibraryLoad": "No se pudo cargar la biblioteca.",
+  "errorAddSong": "No se pudo agregar la canción.",
+  "errorSaveMetadata": "No se pudieron guardar los metadatos.",
+  "errorHideSong": "No se pudo ocultar la canción.",
+  "errorLoadSong": "No se pudo cargar la canción.",
+  "errorLoadPlaylist": "No se pudo cargar la playlist.",
+  "errorPlay": "No se pudo reproducir.",
+  "errorPause": "No se pudo pausar la reproducción.",
+  "errorStop": "No se pudo detener la reproducción.",
+  "errorSeek": "No se pudo cambiar la posición.",
+  "errorVolume": "No se pudo ajustar el volumen.",
+  "errorChangeSong": "No se pudo cambiar de canción.",
+  "errorNoNextSong": "No hay siguiente canción",
+  "errorNoPreviousSong": "No hay canción anterior",
+  "errorAudioOperation": "No se pudo completar la operación con el audio.",
+  "errorUpdateSong": "No se pudo actualizar la canción.",
+  "errorDeleteSong": "No se pudo eliminar la canción.",
+  "errorNoNewMetadata": "No hay metadatos nuevos para guardar.",
+  "errorNoPermissionModify": "No diste permiso para modificar el archivo.",
+  "errorPlaylistExists": "Ya existe una playlist con ese nombre.",
+  "errorDeviceNoResponse": "El dispositivo no devolvió una respuesta válida.",
+  "errorReadAudio": "No se pudo leer el archivo de audio.",
+  "errorPermissionWrite": "No se pudo pedir permiso para modificar el audio.",
+  "errorCleanTemp": "No se pudo limpiar el archivo temporal.",
+  "errorWriteOperation": "No se pudo completar la operación de escritura.",
+  "errorAndroid11": "La edición de metadatos requiere Android 11 o superior.",
+  "errorWriteUnavailable": "La escritura de metadatos no está disponible en este dispositivo.",
+  "errorInvalidAudioId": "Identificador de audio no válido."
+}

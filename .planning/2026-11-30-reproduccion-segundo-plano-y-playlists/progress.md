@@ -57,3 +57,22 @@
 - `flutter analyze`: No issues found.
 - APK debug compilado e instalado en TECNO KL4.
 - App arranca sin excepciones de Hive ni de audio_service en logcat.
+
+## Sesión 2026-12-01: internacionalización (es, en, pt, fr)
+
+- Infraestructura oficial `flutter_localizations` + `intl` con `gen-l10n`:
+  `l10n.yaml` (`arb-dir: lib/l10n`, plantilla `app_es.arb`, getter no nullable)
+  y ARB `app_es/app_en/app_pt/app_fr.arb`.
+- Provider `appLocaleProvider` (`keepAlive`) persistido en SharedPreferences
+  bajo `app_locale`; `null` = idioma del sistema.
+- `MaterialApp.router` conecta `locale`, `supportedLocales` y delegates.
+- Selector de idioma en Ajustes (`settings_widget.dart`) con diálogo y check;
+  el cambio se aplica en tiempo real.
+- Textos migrados: shell/navegación, carpetas, artistas, canciones, playlists,
+  diálogos, reproductor (incluido ecualizador con id de perfil estable),
+  ajustes, términos y splash. Errores de providers/servicios usan `appL10n`
+  (`lib/config/helpers/app_l10n.dart`).
+- Metadatos de canciones, rutas, nombres de carpetas y playlists no se traducen;
+  el literal de datos `'unknown'` se traduce solo al mostrarse.
+- `flutter analyze`: No issues found. APK debug compilado e instalado en TECNO KL4.
+- `BottomNavWidget` convertido a `ConsumerWidget` que escucha `appLocaleProvider`: los nombres de las pestañas del bottom navigation se traducen en tiempo real al cambiar el idioma.

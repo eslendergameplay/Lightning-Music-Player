@@ -50,3 +50,7 @@ app.*.map.json
 # Keystore de firma para Play Store (nunca subir a Git)
 lightning_player_release.jks
 android/key.properties
+
+# Planning
+
+.planning/

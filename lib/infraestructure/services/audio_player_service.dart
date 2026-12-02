@@ -35,15 +35,11 @@ class AudioPlayerService {
   bool _initialized = false;
   bool get isInitialized => _initialized;
 
-  /// Handler activo. Si [AudioService.init] falló, se usa uno sin registrar
-  /// para no romper la reproducción (la notificación no aparecerá).
+  /// Handler activo. Si [AudioService.init] falló, se usa uno sin registrar para no romper la reproducción.
   LightningAudioHandler get handler =>
       _handler ??= LightningAudioHandler();
 
-  /// Registra el servicio de primer plano con [audio_service].
-  ///
-  /// Solo puede registrarse una vez por proceso: `AudioService.init` no admite
-  /// llamadas repetidas. Las llamadas posteriores no hacen nada.
+  /// Registra el servicio de primer plano con [audio_service]. Solo una vez por proceso.
   Future<void> init() async {
     if (_registered) {
       _initialized = true;
@@ -138,15 +134,10 @@ class LightningAudioHandler extends BaseAudioHandler
   List<Music> _songs = <Music>[];
   ja.LoopMode _loopMode = ja.LoopMode.one;
 
-  /// Evita que las emisiones tardías del player re-publiquen la notificación
-  /// después de detener (el servicio puede seguir vivo por estar enlazado).
+  /// Bloquea emisiones tardías del player después de detener.
   bool _isStopped = false;
 
   /// Índice de la última canción publicada en la notificación.
-  ///
-  /// Se usa para detectar cambios de índice que no disparan
-  /// `currentIndexStream` de forma fiable (p. ej. cuando just_audio avanza
-  /// automáticamente al terminar una pista en modo "repetir todas").
   int? _lastPublishedIndex;
 
   ja.AudioPlayer get player => _player;
@@ -225,13 +216,7 @@ class LightningAudioHandler extends BaseAudioHandler
     _broadcastState(_player.playerState);
   }
 
-  /// La X de la notificación: detiene la reproducción y retira la notificación.
-  ///
-  /// No se emite el estado `idle` porque `audio_service` destruye el servicio
-  /// en ese caso y ya no puede volver a mostrar la notificación en la misma
-  /// sesión (habría que reiniciar la app). En su lugar se deja el servicio en
-  /// pausa y se cancela la notificación desde el lado nativo; así, al volver a
-  /// reproducir, la notificación aparece de nuevo.
+  /// La X de la notificación: detiene, conserva la cola y cancela la notificación nativa. Al reproducir de nuevo, la notificación reaparece.
   @override
   Future<void> stop() async {
     _isStopped = true;
@@ -342,17 +327,33 @@ class LightningAudioHandler extends BaseAudioHandler
     );
   }
 
-  /// `Music.artwork` es un data URI: se guarda en caché para que el sistema
-  /// pueda cargarlo como archivo. Sin portada se usa la imagen por defecto.
+  /// `Music.artwork` es un data URI guardado en caché. Sin portada se usa la imagen por defecto.
   Future<Uri?> _artworkUri(Music song) async {
+    if (kDebugMode) {
+      debugPrint(
+        'LightningAudioHandler._artworkUri: id=${song.id} '
+        'artwork="${song.artwork.substring(0, song.artwork.length.clamp(0, 50))}" '
+        'len=${song.artwork.length}',
+      );
+    }
     try {
       final directory = await getTemporaryDirectory();
       final safeId = song.id.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_');
       final file = File('${directory.path}/lightning_art_$safeId.jpg');
       if (song.artwork.startsWith('data:')) {
-        final bytes = base64Decode(song.artwork.split(',').last);
-        await file.writeAsBytes(bytes, flush: true);
-        return Uri.file(file.path);
+        try {
+          final bytes = base64Decode(song.artwork.split(',').last);
+          await file.writeAsBytes(bytes, flush: true);
+          return Uri.file(file.path);
+        } catch (e) {
+          if (kDebugMode) {
+            debugPrint('LightningAudioHandler._artworkUri: base64/write falló para ${song.id}: $e');
+          }
+          return null;
+        }
+      }
+      if (kDebugMode) {
+        debugPrint('LightningAudioHandler._artworkUri: artwork no empieza con data: para ${song.id}');
       }
       final fallback = File('${directory.path}/lightning_art_default.png');
       if (!await fallback.exists()) {
@@ -360,7 +361,10 @@ class LightningAudioHandler extends BaseAudioHandler
         await fallback.writeAsBytes(data.buffer.asUint8List(), flush: true);
       }
       return Uri.file(fallback.path);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('LightningAudioHandler._artworkUri: error general para ${song.id}: $e');
+      }
       return null;
     }
   }

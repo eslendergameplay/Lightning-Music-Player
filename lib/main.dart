@@ -4,8 +4,10 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lightning_player/config/helpers/app_l10n.dart';
 import 'package:lightning_player/config/config.dart';
 import 'package:lightning_player/infraestructure/services/services.dart';
+import 'package:lightning_player/l10n/app_localizations.dart';
 import 'package:lightning_player/presentation/providers/providers.dart';
 
 Future<void> main() async {
@@ -66,8 +68,7 @@ class _LightningAppState extends ConsumerState<LightningApp>
     super.dispose();
   }
 
-  /// La notificación abre el reproductor encima de la pantalla actual para que
-  /// "atrás" devuelva al usuario a donde estaba.
+  /// La notificación abre el reproductor encima de la pantalla actual.
   void _onNotificationClicked(bool clicked) {
     if (!clicked || !mounted) return;
     final router = ref.read(appRouterProvider);
@@ -76,8 +77,7 @@ class _LightningAppState extends ConsumerState<LightningApp>
     router.push('/player');
   }
 
-  /// Al volver del fondo con música sonando, se muestra Artistas solo si el
-  /// usuario estaba en la pestaña por defecto.
+  /// Al volver del fondo con música sonando, muestra Artistas si estaba en la pestaña por defecto.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed || !mounted) return;
@@ -90,6 +90,11 @@ class _LightningAppState extends ConsumerState<LightningApp>
   Widget build(BuildContext context) {
     final themeState = ref.watch(appThemeProvider);
     final goRouter = ref.watch(appRouterProvider);
+    final localeState = ref.watch(appLocaleProvider);
+    final locale = localeState.maybeWhen(
+      data: (value) => value,
+      orElse: () => null,
+    );
     final themeMode = themeState.when(
       data: (pref) => pref.themeMode,
       loading: () => ThemeMode.system,
@@ -100,6 +105,15 @@ class _LightningAppState extends ConsumerState<LightningApp>
       theme: AppTheme(isDark: false).getTheme(),
       darkTheme: AppTheme(isDark: true).getTheme(),
       themeMode: themeMode,
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      builder: (context, child) {
+        // Mantiene sincronizadas las traducciones sin BuildContext y permite
+        // que el cambio de idioma se aplique en tiempo real.
+        updateAppL10n(Localizations.localeOf(context));
+        return child ?? const SizedBox.shrink();
+      },
       debugShowCheckedModeBanner: false,
       title: 'Lightning-App',
     );

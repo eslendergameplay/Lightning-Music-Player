@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lightning_player/l10n/app_localizations.dart';
 
 /// Pantalla de inicio con animación de carga.
 class SplashPage extends StatefulWidget {
@@ -25,6 +26,7 @@ class _SplashPageState extends State<SplashPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final brightness = MediaQuery.of(context).platformBrightness;
     final isDark = brightness == Brightness.dark;
     final splashAsset = isDark
@@ -50,9 +52,9 @@ class _SplashPageState extends State<SplashPage> {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'App De Música De Lightning Music',
-              style: TextStyle(
+            Text(
+              l10n.splashTagline,
+              style: const TextStyle(
                 fontSize: 16,
               ),
             ),

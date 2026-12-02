@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lightning_player/config/domain/entities/entities.dart';
 import 'package:lightning_player/infraestructure/errors/general/general_errors.dart';
 import 'package:lightning_player/infraestructure/services/permission_service.dart';
+import 'package:lightning_player/l10n/app_localizations.dart';
 import 'package:lightning_player/presentation/providers/audio/audio_provider.dart';
 import 'package:lightning_player/presentation/providers/folders/folders_provider.dart';
 import 'package:lightning_player/presentation/widgets/widgets.dart';
@@ -16,7 +17,7 @@ class FoldersPage extends StatelessWidget {
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
-        child: const CustomAppBar(title: 'Carpetas'),
+        child: CustomAppBar(title: AppLocalizations.of(context).tabFolders),
       ),
       body: const FoldersView(),
     );
@@ -29,21 +30,22 @@ class FoldersView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final foldersAsync = ref.watch(audioFoldersProvider);
     final selected = ref.watch(selectedFoldersProvider).value ?? <String>[];
 
     return foldersAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => _FoldersError(
-        message: _errorMessage(error),
+        message: _errorMessage(error, l10n),
         onRetry: () async {
           await _rescan(ref);
         },
       ),
       data: (folders) {
         if (folders.isEmpty) {
-          return const Center(
-            child: Text('No se encontraron carpetas con audio'),
+          return Center(
+            child: Text(l10n.foldersEmpty),
           );
         }
 
@@ -102,9 +104,9 @@ class FoldersView extends ConsumerWidget {
     await ref.read(audioProvider.notifier).loadSongs(folders: selected);
   }
 
-  String _errorMessage(Object error) {
+  String _errorMessage(Object error, AppLocalizations l10n) {
     if (error is CustomError) return error.message;
-    return 'No se pudieron leer las carpetas.';
+    return l10n.foldersError;
   }
 }
 
@@ -123,24 +125,26 @@ class _FoldersHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
       child: Row(
         children: <Widget>[
           Expanded(
             child: Text(
-              'Carpetas de audio ($selectedCount/$totalCount)',
+              l10n.foldersHeader(selectedCount, totalCount),
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ),
           IconButton(
-            tooltip: 'Volver a escanear',
+            tooltip: l10n.rescanTooltip,
             icon: const Icon(Icons.refresh),
             onPressed: onRefresh,
           ),
           TextButton(
             onPressed: onSelectAll,
-            child: const Text('Todas'),
+            child: Text(l10n.allAction),
           ),
         ],
       ),
@@ -161,6 +165,8 @@ class _FolderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return CheckboxListTile(
       value: checked,
       onChanged: (_) => onChanged(),
@@ -170,7 +176,7 @@ class _FolderTile extends StatelessWidget {
         style: const TextStyle(fontWeight: FontWeight.w500),
       ),
       subtitle: Text(
-        '${folder.songCount} canciones · ${folder.path}',
+        l10n.folderSubtitle(folder.songCount, folder.path),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -186,6 +192,8 @@ class _FoldersError extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -199,12 +207,12 @@ class _FoldersError extends ConsumerWidget {
             ElevatedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Reintentar'),
+              label: Text(l10n.retry),
             ),
             TextButton(
               onPressed: () =>
                   ref.read(permissionServiceProvider).openSettings(),
-              child: const Text('Abrir ajustes de permisos'),
+              child: Text(l10n.openPermissionSettings),
             ),
           ],
         ),

@@ -133,9 +133,6 @@ class HiveService {
   static bool _initializing = false;
 
   /// Inicializa Hive y abre la caja de playlists una sola vez.
-  ///
-  /// Si falla, la app sigue funcionando en memoria: el llamador decide qué
-  /// hacer con el error.
   Future<void> init() async {
     if (_initialized) return;
     if (_initializing) return;

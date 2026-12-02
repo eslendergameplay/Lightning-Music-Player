@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:lightning_player/config/domain/entities/entities.dart';
+import 'package:lightning_player/config/helpers/app_l10n.dart';
 import 'package:lightning_player/config/domain/repositories/audio_repository.dart';
 import 'package:lightning_player/config/domain/repositories/playlist_repository.dart';
 import 'package:lightning_player/infraestructure/datasources/audio_datasource_impl.dart';
@@ -77,12 +78,12 @@ class AudioNotifier extends _$AudioNotifier {
     } on TimeoutException {
       _setLoadError(
         token,
-        'La biblioteca tardó demasiado en cargar. Pulsa Reintentar.',
+        appL10n.errorLibraryTimeout,
       );
     } on CustomError catch (e) {
       _setLoadError(token, e.message);
     } catch (_) {
-      _setLoadError(token, 'No se pudo cargar la biblioteca.');
+      _setLoadError(token, appL10n.errorLibraryLoad);
     } finally {
       if (token == _loadToken && state.isLoading) {
         state = state.copyWith(isLoading: false);
@@ -120,7 +121,7 @@ class AudioNotifier extends _$AudioNotifier {
     } catch (_) {
       state = state.copyWith(
         isLoading: false,
-        message: 'No se pudo agregar la canción.',
+        message: appL10n.errorAddSong,
       );
     }
   }
@@ -152,7 +153,7 @@ class AudioNotifier extends _$AudioNotifier {
     } catch (_) {
       state = state.copyWith(
         isLoading: false,
-        message: 'No se pudieron guardar los metadatos.',
+        message: appL10n.errorSaveMetadata,
       );
     }
   }
@@ -185,7 +186,7 @@ class AudioNotifier extends _$AudioNotifier {
     } catch (_) {
       state = state.copyWith(
         isLoading: false,
-        message: 'No se pudo ocultar la canción.',
+        message: appL10n.errorHideSong,
       );
     }
   }

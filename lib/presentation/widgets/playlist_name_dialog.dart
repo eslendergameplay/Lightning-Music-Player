@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lightning_player/l10n/app_localizations.dart';
 import 'package:lightning_player/presentation/widgets/custom_text_form_field.dart';
 
 /// Pide un nombre para crear o renombrar una playlist.
@@ -60,11 +61,13 @@ class _PlaylistNameDialogState extends State<_PlaylistNameDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return AlertDialog(
       title: Text(widget.title),
       content: CustomTextFormField(
         controller: _controller,
-        label: 'Nombre',
+        label: l10n.nameLabel,
         autofocus: true,
         textCapitalization: TextCapitalization.sentences,
         textInputAction: TextInputAction.done,
@@ -73,11 +76,11 @@ class _PlaylistNameDialogState extends State<_PlaylistNameDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(l10n.cancel),
         ),
         ElevatedButton(
           onPressed: _submit,
-          child: const Text('Guardar'),
+          child: Text(l10n.save),
         ),
       ],
     );

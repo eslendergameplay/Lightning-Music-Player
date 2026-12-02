@@ -47,7 +47,7 @@ final class PlayerNotifierProvider
   }
 }
 
-String _$playerNotifierHash() => r'2103f9594d4859e26bcfcac818237db293213118';
+String _$playerNotifierHash() => r'4a1cc0eed5946039976f798fcb513001d32c92d4';
 
 /// Notificador del reproductor: gestiona la cola, el reproductor nativo y los
 /// estados de reproducción.

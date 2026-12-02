@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:lightning_player/config/helpers/app_l10n.dart';
 import 'package:lightning_player/infraestructure/errors/general/general_errors.dart';
 
 /// Puente con el código nativo que escribe metadatos usando MediaStore.
@@ -54,7 +55,7 @@ class MetadataWriterService {
     try {
       final result = await _channel.invokeMethod<T>(method, arguments);
       if (result == null) {
-        throw CustomError('El dispositivo no devolvió una respuesta válida.', 500);
+        throw CustomError(appL10n.errorDeviceNoResponse, 500);
       }
       return result;
     } on CustomError {
@@ -65,7 +66,7 @@ class MetadataWriterService {
       throw CustomError(_publicMessage(e.code), 500);
     } on MissingPluginException {
       throw CustomError(
-        'La escritura de metadatos no está disponible en este dispositivo.',
+        appL10n.errorWriteUnavailable,
         501,
       );
     } catch (e) {
@@ -74,11 +75,11 @@ class MetadataWriterService {
   }
 
   String _publicMessage(String code) => switch (code) {
-        'invalid_id' => 'Identificador de audio no válido.',
-        'read_error' => 'No se pudo leer el archivo de audio.',
-        'permission_error' => 'No se pudo pedir permiso para modificar el audio.',
-        'write_error' => 'No se pudieron guardar los metadatos.',
-        'delete_error' => 'No se pudo limpiar el archivo temporal.',
-        _ => 'No se pudo completar la operación de escritura.',
+        'invalid_id' => appL10n.errorInvalidAudioId,
+        'read_error' => appL10n.errorReadAudio,
+        'permission_error' => appL10n.errorPermissionWrite,
+        'write_error' => appL10n.errorSaveMetadata,
+        'delete_error' => appL10n.errorCleanTemp,
+        _ => appL10n.errorWriteOperation,
       };
 }

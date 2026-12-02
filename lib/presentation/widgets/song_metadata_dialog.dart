@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lightning_player/l10n/app_localizations.dart';
 import 'package:lightning_player/presentation/widgets/custom_text_form_field.dart';
 
 /// Abre el diálogo para editar título y artista de una canción.
@@ -77,21 +78,23 @@ class _SongMetadataDialogState extends State<_SongMetadataDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return AlertDialog(
-      title: const Text('Editar Metadatos'),
+      title: Text(l10n.editMetadata),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           CustomTextFormField(
             controller: _titleController,
-            label: 'Título',
+            label: l10n.titleLabel,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
           ),
           const SizedBox(height: 12),
           CustomTextFormField(
             controller: _artistController,
-            label: 'Artista',
+            label: l10n.artistLabel,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.done,
           ),
@@ -100,11 +103,11 @@ class _SongMetadataDialogState extends State<_SongMetadataDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(l10n.cancel),
         ),
         ElevatedButton(
           onPressed: _isSaving ? null : _save,
-          child: const Text('Guardar'),
+          child: Text(l10n.save),
         ),
       ],
     );

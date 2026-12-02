@@ -6,8 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lightning_player/config/domain/entities/entities.dart';
 import 'package:lightning_player/config/router/app_router_provider.dart';
 import 'package:lightning_player/config/theme/app_theme.dart';
+import 'package:lightning_player/l10n/app_localizations.dart';
 import 'package:lightning_player/presentation/providers/player/player_provider.dart';
 import 'package:lightning_player/presentation/widgets/custom_app_bar.dart';
+import 'package:lightning_player/presentation/widgets/artwork_fallback.dart';
 
 /// Pantalla de reproductor de música.
 class PlayerPage extends ConsumerStatefulWidget {
@@ -22,13 +24,20 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final playerState = ref.watch(playerProvider);
-    final currentSong = playerState.currentSong;
-    final hasPlaylist = playerState.queue.isNotEmpty;
+    final l10n = AppLocalizations.of(context);
+    // Solo se reconstruye cuando cambia la canción, la playlist o su nombre;
+    // la posición se actualiza dentro de cada widget que la usa.
+    final data = ref.watch(playerProvider.select((s) => (
+          song: s.currentSong,
+          playlistName: s.playlistName,
+          hasQueue: s.queue.isNotEmpty,
+        )));
+    final currentSong = data.song;
+    final hasPlaylist = data.hasQueue;
 
     return Scaffold(
       appBar: CustomAppBar(
-        title: playerState.playlistName ?? 'Reproductor',
+        title: data.playlistName ?? l10n.playerTitle,
         onBack: () {
           final router = ref.read(appRouterProvider);
           if (router.canPop()) router.pop();
@@ -37,7 +46,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
           if (hasPlaylist)
             IconButton(
               icon: const Icon(Icons.queue_music),
-              tooltip: 'Canciones de la playlist',
+              tooltip: l10n.playerQueueTooltip,
               onPressed: () => _mostrarBottomSheetPlaylist(context, ref),
             ),
         ],
@@ -53,7 +62,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
             children: <Widget>[
               const SizedBox(height: 24),
               // Superficie del reproductor: disco, barra, título, artista y botones.
-              _SuperficieReproductor(playerState: playerState),
+              const _SuperficieReproductor(),
               const SizedBox(height: 6),
               // Fuera de la superficie: letras y resto de información.
               _Lyrics(currentSong: currentSong),
@@ -73,21 +82,21 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
           } else if (index == 1) {
             if (!hasPlaylist) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('No hay playlist activa')),
+                SnackBar(content: Text(l10n.noActivePlaylist)),
               );
               return;
             }
             _mostrarBottomSheetPlaylist(context, ref);
           }
         },
-        items: const <BottomNavigationBarItem>[
+        items: <BottomNavigationBarItem>[
           BottomNavigationBarItem(
-            icon: Icon(Icons.equalizer),
-            label: 'Equalizer',
+            icon: const Icon(Icons.equalizer),
+            label: l10n.equalizerTitle,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.queue_music),
-            label: 'Playlist',
+            icon: const Icon(Icons.queue_music),
+            label: l10n.playlistTitle,
           ),
         ],
         selectedItemColor: AppTheme.tealAccent,
@@ -100,19 +109,42 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
 
   /// Dialogo del equalizer con perfiles de audio (a futuro se conecta al ecualizador real).
   void _mostrarDialogoEqualizer(BuildContext context, WidgetRef ref) {
-    final perfiles = const <Map<String, String>>[
-      {'nombre': 'Normal', 'subtitulo': 'Ecualización plana por defecto'},
-      {'nombre': 'Bass Boost', 'subtitulo': 'Refuerza los graves'},
-      {'nombre': 'Vocal', 'subtitulo': 'Resalta las voces'},
-      {'nombre': 'Treble Boost', 'subtitulo': 'Refuerza los agudos'},
-      {'nombre': 'Flat', 'subtitulo': 'Respuesta plana'},
+    final l10n = AppLocalizations.of(context);
+    // El identificador del perfil se guarda tal cual; solo se traduce lo que
+    // se muestra para no invalidar la selección guardada.
+    final perfiles = <({String id, String nombre, String subtitulo})>[
+      (
+        id: 'Normal',
+        nombre: l10n.equalizerNormal,
+        subtitulo: l10n.equalizerNormalSubtitle,
+      ),
+      (
+        id: 'Bass Boost',
+        nombre: l10n.equalizerBass,
+        subtitulo: l10n.equalizerBassSubtitle,
+      ),
+      (
+        id: 'Vocal',
+        nombre: l10n.equalizerVocal,
+        subtitulo: l10n.equalizerVocalSubtitle,
+      ),
+      (
+        id: 'Treble Boost',
+        nombre: l10n.equalizerTreble,
+        subtitulo: l10n.equalizerTrebleSubtitle,
+      ),
+      (
+        id: 'Flat',
+        nombre: l10n.equalizerFlat,
+        subtitulo: l10n.equalizerFlatSubtitle,
+      ),
     ];
 
     showDialog(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Equalizer'),
+          title: Text(l10n.equalizerTitle),
           content: SizedBox(
             width: double.maxFinite,
             child: ListView.builder(
@@ -121,7 +153,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
               itemBuilder: (context, index) {
                 final perfil = perfiles[index];
                 final esSeleccionado =
-                    ref.read(playerProvider).equalizerProfile == perfil['nombre'];
+                    ref.read(playerProvider).equalizerProfile == perfil.id;
                 return ListTile(
                   leading: CircleAvatar(
                     child: Icon(
@@ -132,19 +164,19 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                     ),
                   ),
                   title: Text(
-                    perfil['nombre'] ?? '',
+                    perfil.nombre,
                     style: TextStyle(
                       fontWeight: esSeleccionado ? FontWeight.w600 : null,
                       color: esSeleccionado ? AppTheme.tealAccent : null,
                     ),
                   ),
-                  subtitle: Text(perfil['subtitulo'] ?? ''),
+                  subtitle: Text(perfil.subtitulo),
                   trailing: esSeleccionado
                       ? const Icon(Icons.check_circle, color: AppTheme.tealAccent)
                       : null,
                   onTap: () {
                     ref.read(playerProvider.notifier).setEqualizerProfile(
-                          perfil['nombre']!,
+                          perfil.id,
                         );
                     Navigator.pop(dialogContext);
                   },
@@ -155,7 +187,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cerrar'),
+              child: Text(l10n.close),
             ),
           ],
         );
@@ -165,6 +197,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
 
   /// Sheet desplegable desde abajo con las canciones de la playlist activa.
   void _mostrarBottomSheetPlaylist(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final playerState = ref.read(playerProvider);
     final songs = playerState.queue;
     final currentIndex = playerState.currentIndex;
@@ -209,7 +242,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Text(
-                    playerState.playlistName ?? 'Canciones de la playlist',
+                    playerState.playlistName ?? l10n.playerPlaylistTitle,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.w600,
@@ -271,16 +304,21 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
 /// Superficie del reproductor: disco + barra de progreso (Row), título + artista
 /// (Column) y botones de repetición, reproducción y cola.
 class _SuperficieReproductor extends ConsumerWidget {
-  final PlayerState playerState;
-
-  const _SuperficieReproductor({required this.playerState});
+  const _SuperficieReproductor();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(playerProvider.select((s) => (
+          isPlaying: s.isPlaying,
+          hasQueue: s.queue.isNotEmpty,
+          currentSong: s.currentSong,
+          playlistName: s.playlistName,
+        )));
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final size = MediaQuery.of(context).size;
-    final currentSong = playerState.currentSong;
+    final currentSong = state.currentSong;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
@@ -298,7 +336,7 @@ class _SuperficieReproductor extends ConsumerWidget {
             children: <Widget>[
               _ImagenDisco(currentSong: currentSong),
               const SizedBox(width: 16),
-              Expanded(child: _BarraProgreso(playerState: playerState)),
+              const Expanded(child: _BarraProgreso()),
             ],
           ),
           const SizedBox(height: 24),
@@ -308,7 +346,7 @@ class _SuperficieReproductor extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                currentSong?.title ?? 'Sin título',
+                currentSong?.title ?? l10n.playerNoTitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleLarge?.copyWith(
@@ -318,17 +356,17 @@ class _SuperficieReproductor extends ConsumerWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                currentSong?.artist ?? 'Artista desconocido',
+                currentSong?.artist ?? l10n.playerUnknownArtist,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: colorScheme.onSurface.withValues(alpha: 0.8),
                 ),
               ),
-              if (playerState.playlistName != null) ...[
+              if (state.playlistName != null) ...[
                 const SizedBox(height: 4),
                 Text(
-                  playerState.playlistName!,
+                  state.playlistName!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -346,7 +384,7 @@ class _SuperficieReproductor extends ConsumerWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                _BotonRepetir(playerState: playerState),
+                const _BotonRepetir(),
                 const SizedBox(width: 16),
                 SizedBox(
                   width: size.width * 0.20,
@@ -364,13 +402,13 @@ class _SuperficieReproductor extends ConsumerWidget {
                       ref.read(playerProvider.notifier).togglePlayPause();
                     },
                     child: Icon(
-                      playerState.isPlaying ? Icons.pause : Icons.play_arrow,
+                      state.isPlaying ? Icons.pause : Icons.play_arrow,
                       size: 36,
                     ),
                   ),
                 ),
                 const SizedBox(width: 16),
-                if (playerState.queue.isNotEmpty)
+                if (state.hasQueue)
                   _BotonCola(
                     onPressed: () => Navigator.of(context).pop(),
                   ),
@@ -385,18 +423,17 @@ class _SuperficieReproductor extends ConsumerWidget {
 
 /// Ícono de repetición: alterna entre "repetir una" y "repetir todas".
 class _BotonRepetir extends ConsumerWidget {
-  final PlayerState playerState;
-
-  const _BotonRepetir({required this.playerState});
+  const _BotonRepetir();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final notifier = ref.read(playerProvider.notifier);
-    final isRepeatOne = playerState.repeatOne;
+    final isRepeatOne = ref.watch(playerProvider.select((s) => s.repeatOne));
 
     return IconButton(
       icon: Icon(isRepeatOne ? Icons.repeat_one : Icons.repeat),
-      tooltip: isRepeatOne ? 'Repetir canción' : 'Repetir playlist',
+      tooltip: isRepeatOne ? l10n.repeatOneTooltip : l10n.repeatAllTooltip,
       onPressed: () => notifier.toggleRepeat(),
       iconSize: 32,
       color: Theme.of(context).colorScheme.onSurface,
@@ -414,7 +451,7 @@ class _BotonCola extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       icon: const Icon(Icons.queue_music),
-      tooltip: 'Ver canciones',
+      tooltip: AppLocalizations.of(context).playerViewSongsTooltip,
       onPressed: onPressed,
       iconSize: 32,
       color: Theme.of(context).colorScheme.onSurface,
@@ -422,7 +459,7 @@ class _BotonCola extends StatelessWidget {
   }
 }
 
-/// Imagen de una canción en lista (portada o imagen por defecto).
+/// Imagen de una canción en lista (portada o color por artista).
 class _CancionImagen extends StatelessWidget {
   final Music song;
 
@@ -437,18 +474,16 @@ class _CancionImagen extends StatelessWidget {
       width: size,
       height: size,
       child: hasArtwork
-          ? Image.memory(
-              base64Decode(artwork.split(',').last),
-              width: size,
-              height: size,
-              fit: BoxFit.cover,
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.memory(
+                base64Decode(artwork.split(',').last),
+                width: size,
+                height: size,
+                fit: BoxFit.cover,
+              ),
             )
-          : Image.asset(
-              'assets/splash_dark.png',
-              width: size,
-              height: size,
-              fit: BoxFit.cover,
-            ),
+          : ArtworkFallback(artist: song.artist, size: size),
     );
   }
 }
@@ -461,15 +496,16 @@ class _Lyrics extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final lyrics = <String>[];
 
     if (currentSong != null) {
-      lyrics.add('No hay letras disponibles para esta canción');
+      lyrics.add(l10n.lyricsNone);
       lyrics.add('');
-      lyrics.add('Reproduciendo: ${currentSong?.title ?? ''}');
-      lyrics.add('Artista: ${currentSong?.artist ?? ''}');
+      lyrics.add(l10n.lyricsPlaying(currentSong?.title ?? ''));
+      lyrics.add(l10n.lyricsArtist(currentSong?.artist ?? ''));
     } else {
-      lyrics.add('Selecciona una canción para ver las letras');
+      lyrics.add(l10n.lyricsSelectSong);
     }
 
     return SizedBox(
@@ -497,19 +533,60 @@ class _Lyrics extends ConsumerWidget {
   }
 }
 
-class _ImagenDisco extends ConsumerWidget {
+class _ImagenDisco extends ConsumerStatefulWidget {
   final Music? currentSong;
 
   const _ImagenDisco({this.currentSong});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ImagenDisco> createState() => _ImagenDiscoState();
+}
+
+class _ImagenDiscoState extends ConsumerState<_ImagenDisco> {
+  /// Imagen ya decodificada, memorizada para no volver a decodificar la base64
+  /// en cada reconstrucción (eso causaba el parpadeo al pulsar play).
+  MemoryImage? _artworkImage;
+  String? _cachedArtwork;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshArtwork();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ImagenDisco oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.currentSong?.artwork != widget.currentSong?.artwork) {
+      _refreshArtwork();
+    }
+  }
+
+  /// Decodifica el artwork solo cuando cambia la canción.
+  void _refreshArtwork() {
+    final artwork = widget.currentSong?.artwork ?? '';
+    if (artwork == _cachedArtwork) return;
+    _cachedArtwork = artwork;
+    _artworkImage = _decodeArtwork(artwork);
+  }
+
+  MemoryImage? _decodeArtwork(String artwork) {
+    if (artwork.isEmpty || !artwork.startsWith('data:')) return null;
+    try {
+      final base64 = artwork.split(',').last;
+      return MemoryImage(base64Decode(base64));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final isPlaying = ref.watch(playerProvider.select((s) => s.isPlaying));
 
     final discoSize = (MediaQuery.of(context).size.width * 0.70).clamp(180.0, 260.0);
     final imageSize = discoSize - 28; // padding 14 * 2
-    final artwork = currentSong?.artwork ?? '';
-    final hasArtwork = artwork.isNotEmpty && artwork.startsWith('data:');
+    final image = _artworkImage;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -527,14 +604,34 @@ class _ImagenDisco extends ConsumerWidget {
         child: Stack(
           alignment: Alignment.center,
           children: <Widget>[
-            // Solo gira la imagen (artwork o imagen por defecto); el borde negro queda fijo.
+            // Solo gira el contenido; el borde negro queda fijo.
             SpinPerfect(
               animate: isPlaying,
               infinite: true,
               duration: const Duration(seconds: 10),
-              child: hasArtwork
-                  ? _buildArtworkImage(artwork, imageSize)
-                  : _DefaultDiscImage(size: imageSize),
+              child: RepaintBoundary(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  child: image != null
+                      ? Image(
+                          key: ValueKey<String?>(_cachedArtwork),
+                          image: image,
+                          width: imageSize,
+                          height: imageSize,
+                          fit: BoxFit.cover,
+                          gaplessPlayback: true,
+                        )
+                      : ArtworkFallback(
+                          key: ValueKey<String?>(
+                            'fallback-${widget.currentSong?.artist}',
+                          ),
+                          artist: widget.currentSong?.artist ?? 'unknown',
+                          size: imageSize,
+                        ),
+                ),
+              ),
             ),
             // Borde negro - exterior (no gira)
             Container(
@@ -559,57 +656,19 @@ class _ImagenDisco extends ConsumerWidget {
       ),
     );
   }
-
-  Widget _buildArtworkImage(String artworkData, double imageSize) {
-    try {
-      final parts = artworkData.split(',');
-      final base64 = parts.last;
-      return Image.memory(
-        base64Decode(base64),
-        width: imageSize,
-        height: imageSize,
-        fit: BoxFit.cover,
-      );
-    } catch (_) {
-      return _DefaultDiscImage(size: imageSize);
-    }
-  }
-}
-
-class _DefaultDiscImage extends ConsumerWidget {
-  final double size;
-
-  const _DefaultDiscImage({required this.size});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final brightness = MediaQuery.of(context).platformBrightness;
-    final isDark = brightness == Brightness.dark;
-    final splashAsset = isDark
-        ? 'assets/splash_dark.png'
-        : 'assets/splash_light.png';
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(size / 2),
-      child: Image.asset(
-        splashAsset,
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-      ),
-    );
-  }
 }
 
 class _BarraProgreso extends ConsumerWidget {
-  final PlayerState playerState;
-
-  const _BarraProgreso({required this.playerState});
+  const _BarraProgreso();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final position = ref.watch(playerProvider).position;
-    final duration = ref.watch(playerProvider).duration ?? Duration.zero;
+    final progreso = ref.watch(playerProvider.select((s) => (
+          position: s.position,
+          duration: s.duration,
+        )));
+    final position = progreso.position;
+    final duration = progreso.duration ?? Duration.zero;
     // Al terminar la canción la barra vuelve a su posición inicial.
     final positionMostrada =
         (duration > Duration.zero && position >= duration)

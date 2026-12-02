@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lightning_player/config/router/app_router_provider.dart';
+import 'package:lightning_player/l10n/app_localizations.dart';
 
 /// Menú lateral con Ajustes y Términos y Condiciones.
 class DrawerWidget extends ConsumerWidget {
@@ -9,6 +10,7 @@ class DrawerWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final logoAsset = 'assets/logo_drawer.png';
     final size = MediaQuery.of(context).size;
 
@@ -26,7 +28,7 @@ class DrawerWidget extends ConsumerWidget {
           ),
           ListTile(
             leading: const Icon(Icons.settings),
-            title: const Text('Ajustes'),
+            title: Text(l10n.settingsTitle),
             onTap: () {
               Navigator.of(context).pop();
               ref.read(appRouterProvider).push('/settings');
@@ -34,7 +36,7 @@ class DrawerWidget extends ConsumerWidget {
           ),
           ListTile(
             leading: const Icon(Icons.description),
-            title: const Text('Términos y Condiciones'),
+            title: Text(l10n.termsTitle),
             onTap: () {
               Navigator.of(context).pop();
               ref.read(appRouterProvider).push('/terms');
@@ -43,7 +45,7 @@ class DrawerWidget extends ConsumerWidget {
           const Divider(),
           ListTile(
             leading: const Icon(Icons.exit_to_app),
-            title: const Text('Salir'),
+            title: Text(l10n.exit),
             onTap: () {
               Navigator.of(context).pop();
               SystemNavigator.pop();

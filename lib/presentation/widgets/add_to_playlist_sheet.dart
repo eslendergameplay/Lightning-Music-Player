@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lightning_player/config/domain/entities/entities.dart';
+import 'package:lightning_player/l10n/app_localizations.dart';
 import 'package:lightning_player/presentation/providers/playlists/playlist_provider.dart';
 import 'package:lightning_player/presentation/widgets/playlist_name_dialog.dart';
 
@@ -19,6 +20,7 @@ Future<void> showAddToPlaylistSheet(
     builder: (sheetContext) {
       return Consumer(
         builder: (context, ref, _) {
+          final l10n = AppLocalizations.of(context);
           final playlists = ref.watch(playlistProvider);
 
           return SafeArea(
@@ -26,21 +28,19 @@ Future<void> showAddToPlaylistSheet(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  const ListTile(
+                  ListTile(
                     title: Text(
-                      'Agregar a una playlist',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                      l10n.addToPlaylist,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
                   if (playlists.isEmpty)
-                    const ListTile(
-                      title: Text('Todavía no tienes playlists'),
-                    ),
+                    ListTile(title: Text(l10n.playlistsEmpty)),
                   for (final playlist in playlists)
                     ListTile(
                       leading: const Icon(Icons.queue_music),
                       title: Text(playlist.name),
-                      subtitle: Text('${playlist.songs.length} canciones'),
+                      subtitle: Text(l10n.songCount(playlist.songs.length)),
                       trailing: playlist.songs.any((s) => s.id == song.id)
                           ? const Icon(Icons.check, color: Colors.green)
                           : null,
@@ -49,7 +49,9 @@ Future<void> showAddToPlaylistSheet(
                           notifier.addSong(playlist.id, song);
                           ScaffoldMessenger.of(pageContext).showSnackBar(
                             SnackBar(
-                              content: Text('Agregada a ${playlist.name}'),
+                              content: Text(
+                                l10n.addedToPlaylist(playlist.name),
+                              ),
                             ),
                           );
                         }
@@ -59,12 +61,12 @@ Future<void> showAddToPlaylistSheet(
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.add),
-                    title: const Text('Crear nueva playlist'),
+                    title: Text(l10n.createNewPlaylist),
                     onTap: () async {
                       Navigator.of(sheetContext).pop();
                       final name = await showPlaylistNameDialog(
                         pageContext,
-                        title: 'Nueva playlist',
+                        title: l10n.newPlaylist,
                       );
                       if (name == null) return;
                       final playlist = notifier.create(name);

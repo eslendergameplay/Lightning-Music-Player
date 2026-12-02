@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lightning_player/config/domain/entities/entities.dart';
 import 'package:lightning_player/config/router/app_router_provider.dart';
+import 'package:lightning_player/l10n/app_localizations.dart';
 import 'package:lightning_player/presentation/providers/audio/audio_provider.dart';
 import 'package:lightning_player/presentation/widgets/widgets.dart';
 
@@ -14,7 +15,7 @@ class ArtistsPage extends StatelessWidget {
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
-        child: const CustomAppBar(title: 'Artistas'),
+        child: CustomAppBar(title: AppLocalizations.of(context).tabArtists),
       ),
       body: const ArtistsView(),
     );
@@ -27,6 +28,7 @@ class ArtistsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final audioState = ref.watch(audioProvider);
 
     if (audioState.isLoading && audioState.songs.isEmpty) {
@@ -52,7 +54,7 @@ class ArtistsView extends ConsumerWidget {
                     .read(audioProvider.notifier)
                     .loadSongs(),
                 icon: const Icon(Icons.refresh),
-                label: const Text('Reintentar'),
+                label: Text(l10n.retry),
               ),
             ],
           ),
@@ -67,7 +69,7 @@ class ArtistsView extends ConsumerWidget {
           child: Text(
             audioState.message?.isNotEmpty == true
                 ? audioState.message!
-                : 'No hay artistas. Elige carpetas con música en la pestaña Carpetas.',
+                : l10n.artistsEmpty,
             textAlign: TextAlign.center,
           ),
         ),

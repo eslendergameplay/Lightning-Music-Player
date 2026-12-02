@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lightning_player/config/domain/entities/entities.dart';
+import 'package:lightning_player/l10n/app_localizations.dart';
 import 'package:lightning_player/presentation/helpers/open_player.dart';
 import 'package:lightning_player/presentation/providers/audio/audio_provider.dart';
 import 'package:lightning_player/presentation/widgets/widgets.dart';
@@ -14,7 +15,7 @@ class SongsListPage extends StatelessWidget {
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
-        child: const CustomAppBar(title: 'Canciones'),
+        child: CustomAppBar(title: AppLocalizations.of(context).tabSongs),
       ),
       body: const SongsView(),
     );
@@ -27,6 +28,7 @@ class SongsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final audioState = ref.watch(audioProvider);
 
     if (audioState.isLoading && audioState.songs.isEmpty) {
@@ -52,7 +54,7 @@ class SongsView extends ConsumerWidget {
                     .read(audioProvider.notifier)
                     .loadSongs(),
                 icon: const Icon(Icons.refresh),
-                label: const Text('Reintentar'),
+                label: Text(l10n.retry),
               ),
             ],
           ),
@@ -67,7 +69,7 @@ class SongsView extends ConsumerWidget {
           child: Text(
             audioState.message?.isNotEmpty == true
                 ? audioState.message!
-                : 'No hay canciones. Elige carpetas con música en la pestaña Carpetas.',
+                : l10n.songsEmpty,
             textAlign: TextAlign.center,
           ),
         ),
@@ -86,7 +88,7 @@ class SongsView extends ConsumerWidget {
             queue: audioState.songs,
             initialIndex: index,
             repeatOne: false,
-            playlistName: 'Todas las canciones',
+            playlistName: l10n.allSongs,
           ),
           onAddToPlaylist: () => showAddToPlaylistSheet(context, ref, song),
           onEdit: () => _editSongDialog(context, ref, song),
@@ -122,23 +124,22 @@ Future<void> _removeSong(
   WidgetRef ref,
   Music song,
 ) async {
+  final l10n = AppLocalizations.of(context);
+
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) {
       return AlertDialog(
-        title: const Text('Ocultar canción'),
-        content: const Text(
-          'Se ocultará de la lista hasta que recargues la biblioteca. '
-          'El archivo no se borra del dispositivo.',
-        ),
+        title: Text(l10n.hideSongTitle),
+        content: Text(l10n.hideSongBody),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Ocultar'),
+            child: Text(l10n.hideAction),
           ),
         ],
       );

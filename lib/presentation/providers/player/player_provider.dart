@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:just_audio/just_audio.dart' as ja;
 import 'package:lightning_player/config/domain/entities/entities.dart';
+import 'package:lightning_player/config/helpers/app_l10n.dart';
 import 'package:lightning_player/infraestructure/services/audio_player_service.dart';
 import 'package:lightning_player/infraestructure/errors/general/general_errors.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -163,12 +164,25 @@ class PlayerNotifier extends _$PlayerNotifier {
 
   /// Carga una sola canción (cola de 1, repetir una por defecto).
   Future<void> loadSong(Music song) async {
-    state = state.copyWith(isLoading: true);
+    // Refleja la canción de inmediato: la UI no espera a `just_audio`.
+    state = state.copyWith(
+      currentSong: song,
+      queue: [song],
+      currentIndex: 0,
+      repeatOne: true,
+      playlistId: null,
+      playlistName: null,
+      isPlaying: false,
+      isPaused: false,
+      position: Duration.zero,
+      duration: song.duration,
+      isLoading: true,
+    );
     try {
       _subscribeToPlayer();
       final audioFile = File(song.filePath);
       if (!await audioFile.exists()) {
-        throw CustomError('El archivo de audio ya no está disponible.', 404);
+        throw CustomError(appL10n.errorLoadSong, 404);
       }
 
       await _service.playSongs(
@@ -179,14 +193,7 @@ class PlayerNotifier extends _$PlayerNotifier {
       );
       state = state.copyWith(
         currentSong: song,
-        queue: [song],
         currentIndex: 0,
-        repeatOne: true,
-        playlistId: null,
-        playlistName: null,
-        isPlaying: false,
-        isPaused: false,
-        position: Duration.zero,
         duration: song.duration,
         isLoading: false,
       );
@@ -195,7 +202,7 @@ class PlayerNotifier extends _$PlayerNotifier {
     } catch (_) {
       state = state.copyWith(
         isLoading: false,
-        message: 'No se pudo cargar la canción.',
+        message: appL10n.errorLoadSong,
       );
     }
   }
@@ -210,7 +217,22 @@ class PlayerNotifier extends _$PlayerNotifier {
     bool autoPlay = false,
   }) async {
     if (songs.isEmpty) return;
-    state = state.copyWith(isLoading: true);
+    final index = initialIndex.clamp(0, songs.length - 1);
+    // Refleja la playlist y la canción de inmediato: la UI no espera a
+    // `just_audio` (que tarda en cargar colas grandes).
+    state = state.copyWith(
+      currentSong: songs[index],
+      queue: List<Music>.of(songs),
+      currentIndex: index,
+      repeatOne: repeatOne,
+      playlistId: playlistId,
+      playlistName: playlistName,
+      isPlaying: autoPlay,
+      isPaused: false,
+      position: Duration.zero,
+      duration: songs[index].duration,
+      isLoading: true,
+    );
     try {
       _subscribeToPlayer();
       await _service.playSongs(
@@ -219,24 +241,17 @@ class PlayerNotifier extends _$PlayerNotifier {
         loopMode: repeatOne ? ja.LoopMode.one : ja.LoopMode.all,
         autoPlay: autoPlay,
       );
-      final index = initialIndex.clamp(0, songs.length - 1);
       state = state.copyWith(
         currentSong: songs[index],
-        queue: List<Music>.of(songs),
         currentIndex: index,
-        repeatOne: repeatOne,
-        playlistId: playlistId,
-        playlistName: playlistName,
-        isPlaying: autoPlay,
-        isPaused: false,
-        position: Duration.zero,
         duration: songs[index].duration,
+        position: Duration.zero,
         isLoading: false,
       );
     } catch (_) {
       state = state.copyWith(
         isLoading: false,
-        message: 'No se pudo cargar la playlist.',
+        message: appL10n.errorLoadPlaylist,
       );
     }
   }
@@ -266,7 +281,7 @@ class PlayerNotifier extends _$PlayerNotifier {
     } catch (_) {
       state = state.copyWith(
         isLoading: false,
-        message: 'No se pudo reproducir.',
+        message: appL10n.errorPlay,
       );
     }
   }
@@ -283,7 +298,7 @@ class PlayerNotifier extends _$PlayerNotifier {
     } catch (_) {
       state = state.copyWith(
         isLoading: false,
-        message: 'No se pudo pausar la reproducción.',
+        message: appL10n.errorPause,
       );
     }
   }
@@ -310,7 +325,7 @@ class PlayerNotifier extends _$PlayerNotifier {
     } catch (_) {
       state = state.copyWith(
         isLoading: false,
-        message: 'No se pudo detener la reproducción.',
+        message: appL10n.errorStop,
       );
     }
   }
@@ -326,7 +341,7 @@ class PlayerNotifier extends _$PlayerNotifier {
     } catch (_) {
       state = state.copyWith(
         isLoading: false,
-        message: 'No se pudo cambiar la posición.',
+        message: appL10n.errorSeek,
       );
     }
   }
@@ -343,7 +358,7 @@ class PlayerNotifier extends _$PlayerNotifier {
     } catch (_) {
       state = state.copyWith(
         isLoading: false,
-        message: 'No se pudo ajustar el volumen.',
+        message: appL10n.errorVolume,
       );
     }
   }
@@ -366,7 +381,7 @@ class PlayerNotifier extends _$PlayerNotifier {
   /// Pasa a la siguiente canción de la cola (respetando la playlist activa).
   Future<void> nextSong() async {
     if (state.queue.isEmpty) {
-      state = state.copyWith(message: 'No hay siguiente canción');
+      state = state.copyWith(message: appL10n.errorNoNextSong);
       return;
     }
     await _player.seekToNext();
@@ -376,7 +391,7 @@ class PlayerNotifier extends _$PlayerNotifier {
   /// Vuelve a la canción anterior de la cola.
   Future<void> previousSong() async {
     if (state.queue.isEmpty) {
-      state = state.copyWith(message: 'No hay canción anterior');
+      state = state.copyWith(message: appL10n.errorNoPreviousSong);
       return;
     }
     await _player.seekToPrevious();
@@ -386,22 +401,34 @@ class PlayerNotifier extends _$PlayerNotifier {
   /// Salta a una canción de la cola activa.
   Future<void> playAt(int index) async {
     if (index < 0 || index >= state.queue.length) return;
-    // Si está en repetir una, cambiar a repetir todas para permitir el salto
-    // a otra canción sin que just_audio se quede bloqueado en LoopMode.one.
-    if (state.repeatOne) {
-      state = state.copyWith(repeatOne: false);
-      await _service.toggleLoopMode();
-    }
-    await _service.playAt(index);
-    // Refleja el cambio en la UI aunque el stream de índices tarde en emitir.
     final idx = index.clamp(0, state.queue.length - 1);
+    final song = state.queue[idx];
+
+    // Refleja el cambio de inmediato: título, artista, portada y duración se
+    // actualizan sin esperar a que just_audio cambie de pista.
     state = state.copyWith(
       currentIndex: idx,
-      currentSong: state.queue[idx],
+      currentSong: song,
       position: Duration.zero,
-      duration: state.queue[idx].duration,
+      duration: song.duration,
+      isPlaying: true,
+      isPaused: false,
     );
-    await play();
+
+    try {
+      // Si está en repetir una, cambiar a repetir todas para permitir el salto
+      // a otra canción sin que just_audio se quede bloqueado en LoopMode.one.
+      if (state.repeatOne) {
+        state = state.copyWith(repeatOne: false);
+        await _service.toggleLoopMode();
+      }
+      await _service.playAt(idx);
+      await play();
+    } on CustomError catch (e) {
+      state = state.copyWith(message: e.message);
+    } catch (_) {
+      state = state.copyWith(message: appL10n.errorChangeSong);
+    }
   }
 
   /// Establece el perfil de equalizer seleccionado.

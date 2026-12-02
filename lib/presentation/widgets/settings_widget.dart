@@ -4,19 +4,23 @@ import 'package:lightning_player/config/theme/app_theme.dart';
 import 'package:lightning_player/config/theme/app_theme_preference.dart';
 import 'package:lightning_player/infraestructure/services/audio_player_service.dart';
 import 'package:lightning_player/infraestructure/services/permission_service.dart';
+import 'package:lightning_player/l10n/app_localizations.dart';
+import 'package:lightning_player/presentation/providers/localization/app_locale_provider.dart';
 import 'package:lightning_player/presentation/providers/theme/app_theme_provider.dart';
 import 'package:lightning_player/presentation/widgets/custom_app_bar.dart';
 
-/// Ajustes de tema, preferencias y permisos.
+/// Ajustes de tema, idioma, preferencias y permisos.
 class SettingsWidget extends StatelessWidget {
   const SettingsWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
-        child: const CustomAppBar(title: 'Ajustes'),
+        child: CustomAppBar(title: l10n.settingsTitle),
       ),
       body: ListView(
         children: const <Widget>[
@@ -36,17 +40,19 @@ class _ThemeSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const <Widget>[
+        children: <Widget>[
           Text(
-            'Tema',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            l10n.settingsTheme,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
-          SizedBox(height: 16),
-          _ThemeSwitch(),
+          const SizedBox(height: 16),
+          const _ThemeSwitch(),
         ],
       ),
     );
@@ -58,6 +64,7 @@ class _ThemeSwitch extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final asyncValue = ref.watch(appThemeProvider);
     final isDark = asyncValue.maybeWhen(
       data: (preference) => preference == AppThemePreference.dark,
@@ -65,8 +72,8 @@ class _ThemeSwitch extends ConsumerWidget {
     );
 
     return SwitchListTile(
-      title: const Text('Modo oscuro'),
-      subtitle: const Text('Cambiar entre tema claro y oscuro'),
+      title: Text(l10n.settingsDarkMode),
+      subtitle: Text(l10n.settingsDarkModeSubtitle),
       value: isDark,
       onChanged: (bool newValue) async {
         await ref.read(appThemeProvider.notifier).setThemePreference(
@@ -81,34 +88,151 @@ class _ThemeSwitch extends ConsumerWidget {
   }
 }
 
-/// Información que no se puede cambiar desde esta pantalla.
-///
-/// No se muestran controles que no tengan efecto (por ejemplo un interruptor
-/// de notificaciones: la app no envía notificaciones).
-class _PreferencesSection extends StatelessWidget {
+/// Preferencias generales: por ahora el idioma de la app.
+class _PreferencesSection extends ConsumerWidget {
   const _PreferencesSection();
 
   @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.all(16),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final localeState = ref.watch(appLocaleProvider);
+    final selected = localeState.maybeWhen(
+      data: (value) => value,
+      orElse: () => null,
+    );
+
+    return Padding(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            'Preferencias',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            l10n.settingsPreferences,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           ListTile(
-            leading: Icon(Icons.language),
-            title: Text('Idioma'),
-            subtitle: Text('La app está disponible en español'),
+            leading: const Icon(Icons.language),
+            title: Text(l10n.settingsLanguage),
+            subtitle: Text(_languageName(l10n, selected)),
+            trailing: const Icon(Icons.expand_more),
+            contentPadding: EdgeInsets.zero,
+            onTap: () => _showLanguageDialog(context, ref, selected),
           ),
         ],
       ),
     );
   }
+
+  /// Nombre del idioma elegido (o "Sistema" cuando se sigue al dispositivo).
+  String _languageName(AppLocalizations l10n, Locale? locale) {
+    if (locale == null) return l10n.languageSystem;
+    switch (locale.languageCode) {
+      case 'en':
+        return l10n.languageEnglish;
+      case 'pt':
+        return l10n.languagePortuguese;
+      case 'fr':
+        return l10n.languageFrench;
+      case 'es':
+      default:
+        return l10n.languageSpanish;
+    }
+  }
+
+  Future<void> _showLanguageDialog(
+    BuildContext context,
+    WidgetRef ref,
+    Locale? selected,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final options = <_LanguageOption>[
+      _LanguageOption(null, l10n.languageSystem, Icons.settings_suggest),
+      _LanguageOption(
+        const Locale('es'),
+        l10n.languageSpanish,
+        Icons.translate,
+      ),
+      _LanguageOption(
+        const Locale('en'),
+        l10n.languageEnglish,
+        Icons.translate,
+      ),
+      _LanguageOption(
+        const Locale('pt'),
+        l10n.languagePortuguese,
+        Icons.translate,
+      ),
+      _LanguageOption(
+        const Locale('fr'),
+        l10n.languageFrench,
+        Icons.translate,
+      ),
+    ];
+
+    final chosen = await showDialog<_LanguageOption>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.languageDialogTitle),
+          contentPadding: const EdgeInsets.symmetric(vertical: 8),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: ListView(
+              shrinkWrap: true,
+              children: <Widget>[
+                for (final option in options)
+                  ListTile(
+                    leading: Icon(
+                      option.icon,
+                      color: _sameLocale(option.locale, selected)
+                          ? AppTheme.tealAccent
+                          : null,
+                    ),
+                    title: Text(
+                      option.label,
+                      style: TextStyle(
+                        fontWeight: _sameLocale(option.locale, selected)
+                            ? FontWeight.w600
+                            : null,
+                        color: _sameLocale(option.locale, selected)
+                            ? AppTheme.tealAccent
+                            : null,
+                      ),
+                    ),
+                    trailing: _sameLocale(option.locale, selected)
+                        ? const Icon(Icons.check, color: AppTheme.tealAccent)
+                        : null,
+                    onTap: () => Navigator.of(dialogContext).pop(option),
+                  ),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.cancel),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (chosen == null) return;
+    if (_sameLocale(chosen.locale, selected)) return;
+    await ref.read(appLocaleProvider.notifier).select(chosen.locale);
+  }
+
+  bool _sameLocale(Locale? a, Locale? b) =>
+      a?.languageCode == b?.languageCode;
+}
+
+class _LanguageOption {
+  final Locale? locale;
+  final String label;
+  final IconData icon;
+
+  const _LanguageOption(this.locale, this.label, this.icon);
 }
 
 /// Muestra el estado real del permiso de audio, nunca un check fijo.
@@ -163,6 +287,7 @@ class _PermissionsSectionState extends ConsumerState<_PermissionsSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final granted = _audioGranted;
 
     return Padding(
@@ -170,20 +295,20 @@ class _PermissionsSectionState extends ConsumerState<_PermissionsSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Text(
-            'Permisos',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Text(
+            l10n.settingsPermissions,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           ListTile(
             leading: const Icon(Icons.audiotrack),
-            title: const Text('Acceso a archivos de audio'),
+            title: Text(l10n.settingsAudioAccess),
             subtitle: Text(
               granted == null
-                  ? 'Comprobando…'
+                  ? l10n.settingsChecking
                   : granted
-                      ? 'Concedido'
-                      : 'No concedido. Toca para solicitarlo.',
+                      ? l10n.settingsGranted
+                      : l10n.settingsNotGranted,
             ),
             trailing: granted == null
                 ? const SizedBox(
@@ -199,13 +324,13 @@ class _PermissionsSectionState extends ConsumerState<_PermissionsSection> {
           ),
           ListTile(
             leading: const Icon(Icons.notifications_active),
-            title: const Text('Notificaciones multimedia'),
+            title: Text(l10n.settingsMediaNotifications),
             subtitle: Text(
               _notificationGranted == null
-                  ? 'Comprobando…'
+                  ? l10n.settingsChecking
                   : _notificationGranted == true
-                      ? 'Concedido'
-                      : 'No concedido. Toca para solicitarlo.',
+                      ? l10n.settingsGranted
+                      : l10n.settingsNotGranted,
             ),
             trailing: _notificationGranted == null
                 ? const SizedBox(
@@ -227,14 +352,14 @@ class _PermissionsSectionState extends ConsumerState<_PermissionsSection> {
           ),
           ListTile(
             leading: const Icon(Icons.settings_outlined),
-            title: const Text('Ajustes del sistema'),
-            subtitle: const Text('Cambiar permisos desde Android'),
+            title: Text(l10n.settingsSystemSettings),
+            subtitle: Text(l10n.settingsSystemSettingsSubtitle),
             onTap: _openSystemSettings,
           ),
-          const ListTile(
-            leading: Icon(Icons.folder),
-            title: Text('Seleccionar carpetas'),
-            subtitle: Text('Elige las carpetas en la pestaña Carpetas'),
+          ListTile(
+            leading: const Icon(Icons.folder),
+            title: Text(l10n.settingsSelectFolders),
+            subtitle: Text(l10n.settingsSelectFoldersSubtitle),
           ),
         ],
       ),

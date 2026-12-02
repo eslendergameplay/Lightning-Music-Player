@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:lightning_player/config/domain/entities/entities.dart';
+import 'package:lightning_player/l10n/app_localizations.dart';
+import 'package:lightning_player/presentation/widgets/artwork_fallback.dart';
 
 /// Item de canción con título, artista, duración y acciones.
 class SongItemWidget extends StatelessWidget {
@@ -43,16 +45,18 @@ class SongItemWidget extends StatelessWidget {
             _formatDuration(song.duration),
             style: const TextStyle(fontSize: 12, color: Colors.grey),
           ),
-          if (_hasActions) _buildMenu(),
+          if (_hasActions) _buildMenu(context),
         ],
       ),
       onTap: onTap,
     );
   }
 
-  Widget _buildMenu() {
+  Widget _buildMenu(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return PopupMenuButton<String>(
-      tooltip: 'Opciones',
+      tooltip: l10n.options,
       onSelected: (value) {
         switch (value) {
           case 'edit':
@@ -65,33 +69,33 @@ class SongItemWidget extends StatelessWidget {
       },
       itemBuilder: (context) => <PopupMenuEntry<String>>[
         if (onEdit != null)
-          const PopupMenuItem<String>(
+          PopupMenuItem<String>(
             value: 'edit',
             child: ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.edit, color: Colors.blue),
-              title: Text('Editar'),
+              leading: const Icon(Icons.edit, color: Colors.blue),
+              title: Text(l10n.editAction),
             ),
           ),
         if (onAddToPlaylist != null)
-          const PopupMenuItem<String>(
+          PopupMenuItem<String>(
             value: 'playlist',
             child: ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.playlist_add),
-              title: Text('Agregar a playlist'),
+              leading: const Icon(Icons.playlist_add),
+              title: Text(l10n.addToPlaylistShort),
             ),
           ),
         if (onDelete != null)
-          const PopupMenuItem<String>(
+          PopupMenuItem<String>(
             value: 'delete',
             child: ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.delete, color: Colors.red),
-              title: Text('Ocultar de la lista'),
+              leading: const Icon(Icons.delete, color: Colors.red),
+              title: Text(l10n.hideFromList),
             ),
           ),
       ],
@@ -124,10 +128,18 @@ class SongItemWidget extends StatelessWidget {
           ),
         );
       } catch (_) {
-        return _DefaultArtwork(backgroundColor: backgroundColor);
+        return ArtworkFallback(
+          artist: song.artist,
+          size: 50,
+          backgroundColor: backgroundColor,
+        );
       }
     }
-    return _DefaultArtwork(backgroundColor: backgroundColor);
+    return ArtworkFallback(
+      artist: song.artist,
+      size: 50,
+      backgroundColor: backgroundColor,
+    );
   }
 
   String _formatDuration(Duration? duration) {
@@ -135,34 +147,5 @@ class SongItemWidget extends StatelessWidget {
     final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
     final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
     return '$minutes:$seconds';
-  }
-}
-
-class _DefaultArtwork extends StatelessWidget {
-  final Color backgroundColor;
-
-  const _DefaultArtwork({required this.backgroundColor});
-
-  @override
-  Widget build(BuildContext context) {
-    // Dibujo acorde al tema: oscuro en claro, blanco en oscuro.
-    final asset = Theme.of(context).brightness == Brightness.light
-        ? 'assets/testing_audio.png'
-        : 'assets/testing_audio_light.png';
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        width: 50,
-        height: 50,
-        color: backgroundColor,
-        child: Image.asset(
-          asset,
-          width: 50,
-          height: 50,
-          fit: BoxFit.cover,
-        ),
-      ),
-    );
   }
 }

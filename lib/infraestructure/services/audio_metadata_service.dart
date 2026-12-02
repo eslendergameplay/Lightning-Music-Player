@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:audio_metadata_reader/audio_metadata_reader.dart' as metadata_reader;
+import 'package:lightning_player/config/helpers/app_l10n.dart';
 import 'package:lightning_player/infraestructure/errors/general/general_errors.dart';
 import 'package:lightning_player/infraestructure/services/metadata_writer_service.dart';
 
@@ -24,8 +25,7 @@ class AudioMetadataService {
   metadata_reader.AudioMetadata readMetadata(File file) =>
       metadata_reader.readMetadata(file);
 
-  /// Escritura síncrona con callback: solo toca los campos indicados y
-  /// conserva el resto de los tags del archivo.
+  /// Escritura síncrona con callback: toca solo los campos indicados.
   void updateMetadata(
     File file, {
     String? title,
@@ -37,9 +37,6 @@ class AudioMetadataService {
       });
 
   /// Edita título y/o artista de un audio de MediaStore sin borrar el archivo.
-  ///
-  /// El archivo se edita en el caché de la app y se devuelve al URI original
-  /// después de que el usuario acepte el diálogo del sistema.
   Future<void> updateSongMetadata({
     required String id,
     required String filePath,
@@ -47,7 +44,7 @@ class AudioMetadataService {
     String? artist,
   }) async {
     if (title == null && artist == null) {
-      throw CustomError('No hay metadatos nuevos para guardar.', 400);
+      throw CustomError(appL10n.errorNoNewMetadata, 400);
     }
 
     final dot = filePath.lastIndexOf('.');
@@ -64,7 +61,7 @@ class AudioMetadataService {
     final writer = MetadataWriterService();
     if (!await writer.isWriteSupported) {
       throw CustomError(
-        'La edición de metadatos requiere Android 11 o superior.',
+        appL10n.errorAndroid11,
         400,
       );
     }
@@ -81,14 +78,14 @@ class AudioMetadataService {
 
       final granted = await writer.requestWriteAccess(id);
       if (!granted) {
-        throw CustomError('No diste permiso para modificar el archivo.', 403);
+        throw CustomError(appL10n.errorNoPermissionModify, 403);
       }
 
       await writer.writeBack(id, tempPath);
     } on CustomError {
       rethrow;
     } catch (_) {
-      throw CustomError('No se pudieron guardar los metadatos.', 500);
+      throw CustomError(appL10n.errorSaveMetadata, 500);
     } finally {
       if (tempPath != null) await writer.deleteTemp(tempPath);
     }

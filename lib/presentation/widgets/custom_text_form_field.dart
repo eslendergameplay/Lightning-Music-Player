@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lightning_player/l10n/app_localizations.dart';
 
 /// Campo de formulario de la marca.
 ///
@@ -172,7 +173,9 @@ class _CustomTextFormFieldState extends ConsumerState<CustomTextFormField> {
                       ? Icons.visibility_outlined
                       : Icons.visibility_off_outlined,
                 ),
-                tooltip: _obscure ? 'Mostrar' : 'Ocultar',
+                tooltip: _obscure
+                    ? AppLocalizations.of(context).showAction
+                    : AppLocalizations.of(context).hideAction,
               )
             : widget.suffixIcon,
       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lightning_player/config/domain/entities/entities.dart';
 import 'package:lightning_player/config/router/app_router_provider.dart';
+import 'package:lightning_player/l10n/app_localizations.dart';
 import 'package:lightning_player/presentation/providers/playlists/playlist_provider.dart';
 import 'package:lightning_player/presentation/widgets/widgets.dart';
 
@@ -14,7 +15,7 @@ class PlaylistsPage extends StatelessWidget {
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
-        child: const CustomAppBar(title: 'Playlists'),
+        child: CustomAppBar(title: AppLocalizations.of(context).tabPlaylists),
       ),
       body: const PlaylistsView(),
     );
@@ -27,6 +28,7 @@ class PlaylistsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final playlists = ref.watch(playlistProvider);
 
     if (playlists.isEmpty) {
@@ -38,15 +40,15 @@ class PlaylistsView extends ConsumerWidget {
             children: <Widget>[
               const Icon(Icons.queue_music, size: 56, color: Colors.grey),
               const SizedBox(height: 12),
-              const Text(
-                'Todavía no tienes playlists',
+              Text(
+                l10n.playlistsEmpty,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
               ElevatedButton.icon(
                 onPressed: () => createPlaylist(context, ref),
                 icon: const Icon(Icons.add),
-                label: const Text('Nueva playlist'),
+                label: Text(l10n.newPlaylist),
               ),
             ],
           ),
@@ -64,7 +66,7 @@ class PlaylistsView extends ConsumerWidget {
             playlist.name,
             style: const TextStyle(fontWeight: FontWeight.w500),
           ),
-          subtitle: Text('${playlist.songs.length} canciones'),
+          subtitle: Text(l10n.songCount(playlist.songs.length)),
           trailing: _buildMenu(context, ref, playlist),
           onTap: () {
             ref.read(appRouterProvider).push('/playlist/${playlist.id}');
@@ -75,8 +77,10 @@ class PlaylistsView extends ConsumerWidget {
   }
 
   Widget _buildMenu(BuildContext context, WidgetRef ref, Playlist playlist) {
+    final l10n = AppLocalizations.of(context);
+
     return PopupMenuButton<String>(
-      tooltip: 'Opciones',
+      tooltip: l10n.options,
       onSelected: (value) async {
         if (value == 'rename') {
           await renamePlaylist(context, ref, playlist);
@@ -85,22 +89,22 @@ class PlaylistsView extends ConsumerWidget {
         }
       },
       itemBuilder: (context) => <PopupMenuEntry<String>>[
-        const PopupMenuItem<String>(
+        PopupMenuItem<String>(
           value: 'rename',
           child: ListTile(
             dense: true,
             contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.edit, color: Colors.blue),
-            title: Text('Renombrar'),
+            leading: const Icon(Icons.edit, color: Colors.blue),
+            title: Text(l10n.rename),
           ),
         ),
-        const PopupMenuItem<String>(
+        PopupMenuItem<String>(
           value: 'delete',
           child: ListTile(
             dense: true,
             contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.delete, color: Colors.red),
-            title: Text('Eliminar'),
+            leading: const Icon(Icons.delete, color: Colors.red),
+            title: Text(l10n.delete),
           ),
         ),
       ],
@@ -110,7 +114,8 @@ class PlaylistsView extends ConsumerWidget {
 
 /// Crea una playlist pidiendo su nombre.
 Future<void> createPlaylist(BuildContext context, WidgetRef ref) async {
-  final name = await showPlaylistNameDialog(context, title: 'Nueva playlist');
+  final l10n = AppLocalizations.of(context);
+  final name = await showPlaylistNameDialog(context, title: l10n.newPlaylist);
   if (name == null || !context.mounted) return;
   ref.read(playlistProvider.notifier).create(name);
 }
@@ -121,9 +126,10 @@ Future<void> renamePlaylist(
   WidgetRef ref,
   Playlist playlist,
 ) async {
+  final l10n = AppLocalizations.of(context);
   final name = await showPlaylistNameDialog(
     context,
-    title: 'Renombrar playlist',
+    title: l10n.renamePlaylist,
     initialValue: playlist.name,
   );
   if (name == null || !context.mounted) return;
@@ -136,20 +142,22 @@ Future<void> deletePlaylist(
   WidgetRef ref,
   Playlist playlist,
 ) async {
+  final l10n = AppLocalizations.of(context);
+
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) {
       return AlertDialog(
-        title: const Text('Eliminar playlist'),
-        content: Text('¿Eliminar "${playlist.name}"?'),
+        title: Text(l10n.deletePlaylist),
+        content: Text(l10n.deletePlaylistConfirm(playlist.name)),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Eliminar'),
+            child: Text(l10n.delete),
           ),
         ],
       );

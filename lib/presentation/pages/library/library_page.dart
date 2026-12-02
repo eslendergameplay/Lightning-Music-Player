@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lightning_player/l10n/app_localizations.dart';
 import 'package:lightning_player/presentation/pages/artists/artists_page.dart';
 import 'package:lightning_player/presentation/pages/folders/folders_page.dart';
 import 'package:lightning_player/presentation/pages/playlists/playlists_page.dart';
@@ -23,13 +24,6 @@ class LibraryPage extends ConsumerStatefulWidget {
 }
 
 class _LibraryPageState extends ConsumerState<LibraryPage> {
-  static const List<String> _titles = <String>[
-    'Carpetas',
-    'Artistas',
-    'Playlists',
-    'Canciones',
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -62,15 +56,22 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   @override
   Widget build(BuildContext context) {
     final selectedIndex = ref.watch(libraryTabProvider);
+    final l10n = AppLocalizations.of(context);
+    final titles = <String>[
+      l10n.tabFolders,
+      l10n.tabArtists,
+      l10n.tabPlaylists,
+      l10n.tabSongs,
+    ];
 
     return Scaffold(
       drawer: const DrawerWidget(),
       appBar: AppBar(
-        title: Text(_titles[selectedIndex.clamp(0, _titles.length - 1)]),
+        title: Text(titles[selectedIndex.clamp(0, titles.length - 1)]),
         centerTitle: true,
         actions: <Widget>[
           IconButton(
-            tooltip: 'Actualizar',
+            tooltip: l10n.refreshTooltip,
             icon: const Icon(Icons.refresh),
             onPressed: _reload,
           ),

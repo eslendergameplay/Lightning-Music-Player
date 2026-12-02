@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lightning_player/config/domain/entities/entities.dart';
+import 'package:lightning_player/l10n/app_localizations.dart';
 import 'package:lightning_player/presentation/helpers/open_player.dart';
 import 'package:lightning_player/presentation/providers/audio/audio_provider.dart';
 import 'package:lightning_player/presentation/widgets/widgets.dart';
@@ -13,24 +14,31 @@ class ArtistDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final audioState = ref.watch(audioProvider);
+    // `unknown` es el valor de datos para artista vacío.
+    final title =
+        artist.isEmpty || artist.toLowerCase() == 'unknown'
+            ? l10n.unknownArtist
+            : artist;
 
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
-        child: CustomAppBar(title: artist),
+        child: CustomAppBar(title: title),
       ),
       body: _buildBody(context, ref, audioState),
     );
   }
 
   Widget _buildBody(BuildContext context, WidgetRef ref, AudioState state) {
+    final l10n = AppLocalizations.of(context);
     final artistSongs = state.songs
         .where((s) => s.artist.toLowerCase() == artist.toLowerCase())
         .toList();
 
     if (artistSongs.isEmpty) {
-      return const Center(child: Text('No hay canciones de este artista'));
+      return Center(child: Text(l10n.artistNoSongs));
     }
 
     return ListView.builder(
@@ -79,23 +87,22 @@ class ArtistDetailPage extends ConsumerWidget {
     WidgetRef ref,
     Music song,
   ) async {
+    final l10n = AppLocalizations.of(context);
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Ocultar canción'),
-          content: const Text(
-            'Se ocultará de la lista hasta que recargues la biblioteca. '
-            'El archivo no se borra del dispositivo.',
-          ),
+          title: Text(l10n.hideSongTitle),
+          content: Text(l10n.hideSongBody),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancelar'),
+              child: Text(l10n.cancel),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Ocultar'),
+              child: Text(l10n.hideAction),
             ),
           ],
         );
